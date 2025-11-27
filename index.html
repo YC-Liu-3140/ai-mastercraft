@@ -1,245 +1,696 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8" />
-<title>AI 老師傅｜Cyberpunk 工程師版</title>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<style>
-/* ===== CYBERPUNK 背景 ===== */
-body {
-  margin: 0;
-  font-family: "Segoe UI", system-ui, sans-serif;
-  background: #02030c;
-  color: #e8ecff;
-  overflow-x: hidden;
-}
+  <meta charset="UTF-8" />
+  <title>AI 老師傅｜工控智慧助手 Demo v1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="AI 老師傅：結合 LLM × Vision × 工控知識的智慧助手，專為 PLC、HVAC、感測與現場維修而生。" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1020;
+      --accent: #35c4ff;
+      --accent-soft: rgba(53,196,255,0.16);
+      --accent-strong: #3af29d;
+      --text-main: #f5f5f5;
+      --text-sub: #b0b3c0;
+      --border-soft: rgba(255,255,255,0.06);
+      --shadow-soft: 0 18px 45px rgba(0,0,0,0.55);
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --transition-fast: 0.2s ease-out;
+    }
 
-/* 動態粒子背景 */
-canvas#bg {
-  position: fixed;
-  top: 0; left: 0;
-  width: 100vw; height: 100vh;
-  z-index: -1;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-/* 中央內容 */
-.container {
-  max-width: 1080px;
-  margin: auto;
-  padding: 40px 20px;
-}
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(58,242,157,0.18) 0, transparent 55%),
+        radial-gradient(circle at 90% 10%, rgba(53,196,255,0.18) 0, transparent 50%),
+        radial-gradient(circle at 50% 95%, rgba(255,255,255,0.08) 0, transparent 55%),
+        var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
 
-/* ===== 霓虹 Cyberpunk Title ===== */
-h1 {
-  font-size: 42px;
-  text-align: center;
-  margin-bottom: 10px;
-  font-weight: 800;
-  background: linear-gradient(135deg, #39b9ff, #b84bff, #3affcb);
-  -webkit-background-clip: text;
-  color: transparent;
-  text-shadow: 0 0 18px rgba(0,255,255,0.3);
-}
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
 
-/* Subtitle */
-.subtitle {
-  text-align: center;
-  font-size: 15px;
-  color: #98a0c8;
-  margin-bottom: 40px;
-}
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
 
-/* ===== 霓虹卡片 ===== */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
-  gap: 22px;
-}
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
 
-.card {
-  background: rgba(10, 15, 40, 0.6);
-  border: 1px solid rgba(100, 200, 255, 0.2);
-  border-radius: 16px;
-  padding: 20px;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 0 22px rgba(0,255,255,0.08);
-  transition: 0.25s ease-out;
-  position: relative;
-  overflow: hidden;
-}
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-/* 卡片的電光邊緣 */
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  padding: 2px;
-  background: linear-gradient(135deg, rgba(0,255,255,0.4), rgba(150,80,255,0.4));
-  -webkit-mask: 
-    linear-gradient(#000 0 0) content-box, 
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
-  opacity: 0;
-  transition: 0.3s ease-out;
-}
+    .logo-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #ffffff, #57d2ff 35%, #171a3a);
+      box-shadow: 0 0 22px rgba(87,210,255,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+    }
 
-.card:hover::before {
-  opacity: 1;
-}
+    .logo-text-main {
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-size: 17px;
+    }
 
-.card:hover {
-  transform: translateY(-4px) scale(1.02);
-  box-shadow: 0 0 28px rgba(0,255,255,0.25);
-  border-color: rgba(0,255,255,0.4);
-}
+    .logo-text-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
 
-/* Card Title */
-.card h3 {
-  margin: 0 0 8px;
-  font-size: 18px;
-  color: #84d8ff;
-  text-shadow: 0 0 10px rgba(0,255,255,0.4);
-}
+    .pill-tag {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255,255,255,0.12);
+      font-size: 12px;
+      color: var(--text-sub);
+      background: rgba(0,0,0,0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(8px);
+    }
 
-/* CTA Button */
-.cta-wrap {
-  text-align: center;
-  margin-top: 40px;
-}
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 10px rgba(58,242,157,0.9);
+    }
 
-button.cta {
-  padding: 14px 32px;
-  border-radius: 999px;
-  border: none;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  color: #02040f;
-  background: linear-gradient(135deg, #39b9ff, #9b57ff, #3affcb);
-  box-shadow: 0 0 18px rgba(0,255,255,0.6);
-  transition: 0.25s;
-}
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2.6fr);
+      gap: 26px;
+      align-items: flex-start;
+    }
 
-button.cta:hover {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 0 26px rgba(0,255,255,0.9);
-}
+    @media (max-width: 880px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
 
-/* Footer */
-footer {
-  margin-top: 40px;
-  text-align: center;
-  font-size: 12px;
-  color: #7d88b6;
-}
-</style>
+    /* Hero left */
+    .hero-left {
+      padding: 20px 18px 22px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      background: radial-gradient(circle at 0% 0%, rgba(58,242,157,0.12) 0, transparent 56%),
+                  rgba(3,6,25,0.92);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 3.2vw, 32px);
+      line-height: 1.25;
+      margin-bottom: 10px;
+      font-weight: 750;
+    }
+
+    .hero-highlight {
+      background: linear-gradient(120deg, #3af29d, #35c4ff);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text-sub);
+      background: rgba(0,0,0,0.25);
+    }
+
+    .badge-strong {
+      border-color: rgba(53,196,255,0.7);
+      background: rgba(53,196,255,0.08);
+      color: #dff5ff;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .btn-primary {
+      padding: 9px 18px;
+      min-width: 150px;
+      border-radius: var(--radius-pill);
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #35c4ff, #3af29d);
+      color: #050816;
+      box-shadow: 0 10px 30px rgba(53,196,255,0.4);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 40px rgba(53,196,255,0.6);
+      filter: brightness(1.05);
+    }
+
+    .btn-ghost {
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255,255,255,0.22);
+      font-size: 13px;
+      color: var(--text-sub);
+      background: rgba(0,0,0,0.15);
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.08);
+      color: #ffffff;
+      border-color: rgba(255,255,255,0.45);
+    }
+
+    .hero-footnote {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .hero-footnote b {
+      color: #e4e7ff;
+      font-weight: 600;
+    }
+
+    .hero-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
+      margin: 10px 0 16px;
+    }
+
+    .hero-mini-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    @media (max-width: 640px) {
+      .hero-mini-cols {
+        grid-template-columns: repeat(2, minmax(0,1fr));
+      }
+    }
+
+    .mini-card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(224,227,255,0.82);
+      margin-bottom: 4px;
+    }
+
+    .mini-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.28);
+    }
+
+    .mini-dot-blue {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(53,196,255,0.8);
+    }
+
+    .mini-dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 8px rgba(58,242,157,0.8);
+    }
+
+    /* Right side card */
+    .hero-right {
+      padding: 20px 18px 22px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(53,196,255,0.16) 0, transparent 55%),
+        rgba(5,9,30,0.96);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .right-title {
+      font-size: 14px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .right-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 12px;
+      color: #dde2ff;
+    }
+
+    input, textarea {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.35);
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 62px;
+      max-height: 130px;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(176,179,192,0.85);
+    }
+
+    input:focus, textarea:focus {
+      border-color: rgba(53,196,255,0.8);
+      box-shadow: 0 0 0 1px rgba(53,196,255,0.4);
+      background: rgba(2,8,32,0.9);
+    }
+
+    .privacy-note {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-small {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text-sub);
+      background: rgba(0,0,0,0.3);
+    }
+
+    .right-footer {
+      font-size: 11px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .right-footer b {
+      color: #f1f3ff;
+      font-weight: 600;
+    }
+
+    /* Features section */
+    section.features {
+      margin-top: 26px;
+      padding: 18px 18px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      background: rgba(3,6,25,0.94);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+
+    .sec-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sec-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .sec-subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .pill-outline {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed rgba(255,255,255,0.28);
+      color: var(--text-sub);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 880px) {
+      .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .feature-card {
+      padding: 11px 11px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: radial-gradient(circle at 0% 0%, rgba(53,196,255,0.12) 0, transparent 52%),
+                  rgba(6,10,35,0.95);
+      font-size: 12px;
+      color: var(--text-sub);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+      cursor: default;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.6);
+      border-color: rgba(53,196,255,0.5);
+      background: radial-gradient(circle at 0% 0%, rgba(53,196,255,0.15) 0, transparent 58%),
+                  rgba(9,14,45,0.98);
+    }
+
+    .feature-tag {
+      font-size: 11px;
+      color: rgba(198,210,255,0.92);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feature-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #f1f3ff;
+    }
+
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    footer span {
+      opacity: 0.85;
+    }
+
+    .accent {
+      color: var(--accent);
+    }
+
+    .accent-green {
+      color: var(--accent-strong);
+    }
+  </style>
 </head>
-
 <body>
+  <div class="page">
+    <header>
+      <div class="logo-wrap">
+        <div class="logo-circle">師</div>
+        <div>
+          <div class="logo-text-main">AI 老師傅</div>
+          <div class="logo-text-sub">工控 × Vision × 現場經驗 Demo v1</div>
+        </div>
+      </div>
+      <div class="pill-tag">
+        <span class="pill-dot"></span>
+        <span>Early Access・搶先註冊中</span>
+      </div>
+    </header>
 
-<!-- ===== 動態粒子背景 ===== -->
-<canvas id="bg"></canvas>
+    <main>
+      <!-- Left: Hero -->
+      <section class="hero-left">
+        <div class="hero-eyebrow">工控專屬智慧助理 Demo v1</div>
+        <h1 class="hero-title">
+          把<span class="hero-highlight"> 老師傅的現場經驗 </span>塞進 AI 裡。
+        </h1>
+        <p class="hero-subtitle">
+          AI 老師傅結合 <b>LLM 語意推理</b>、<b>Vision 影像判斷</b> 與 <b>工控知識庫</b>，<br />
+          專為 PLC、HVAC、感測與實體實驗室設計。不是玩具，是能陪你一起出工的 AI。
+        </p>
 
-<div class="container">
-  <h1>AI 老師傅｜Cyberpunk 工程師模式</h1>
-  <div class="subtitle">
-    LLM × Vision × 工控知識 × 現場經驗  
-    <br> 一個能陪你接線、檢查 NG、推理錯誤的工控專用 AI。
+        <div class="hero-badges">
+          <span class="badge badge-strong">PLC / MODBUS / HVAC / EEV</span>
+          <span class="badge">接線檢查・NG / OK 判定</span>
+          <span class="badge">可離線部署（私有環境）</span>
+        </div>
+
+        <div class="hero-cta-row">
+          <button class="btn-primary" onclick="document.getElementById('signup-email').focus();">
+            搶先註冊 Demo v1
+          </button>
+          <button class="btn-ghost" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});">
+            查看功能亮點
+          </button>
+        </div>
+
+        <p class="hero-footnote">
+          🔧 Demo v1 目標場域：<b>實驗室、工控教學、維修訓練、AI × 工控研究</b>。<br />
+          目前開放少量 Early Access 名額，優先邀請願意一起玩實驗、給回饋的人。
+        </p>
+
+        <div class="hero-divider"></div>
+
+        <div class="hero-mini-cols">
+          <div>
+            <div class="mini-card-label">核心能力</div>
+            <div class="mini-tag">
+              <span class="mini-dot-blue"></span>
+              <span>LLM 語意推理解說</span>
+            </div>
+          </div>
+          <div>
+            <div class="mini-card-label">現場感知</div>
+            <div class="mini-tag">
+              <span class="mini-dot-green"></span>
+              <span>Vision NG / OK 判定</span>
+            </div>
+          </div>
+          <div>
+            <div class="mini-card-label">未來擴充</div>
+            <div class="mini-tag">
+              <span class="mini-dot-blue"></span>
+              <span>Helios / PLC 控制串接</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Signup -->
+      <aside class="hero-right">
+        <h2 class="right-title">搶先加入 AI 老師傅內測名單</h2>
+        <p class="right-sub">
+          留下你的 Email 與簡單背景，我們會在 Demo v1 就緒時，優先通知你。  
+          第一批使用者，也會被視為「共同設計 AI 老師傅」的核心夥伴。
+        </p>
+
+        <!-- 你可以把 action 換成自己的表單服務（Google Form / Formspree / 自家 API） -->
+        <form class="form" action="#" method="post">
+          <div class="field">
+            <label for="signup-email">Email（必填）</label>
+            <input id="signup-email" name="email" type="email" placeholder="you@example.com" required />
+          </div>
+          <div class="field">
+            <label for="signup-role">你的角色／背景</label>
+            <input id="signup-role" name="role" type="text" placeholder="例如：工控工程師、研究生、維修技師…" />
+          </div>
+          <div class="field">
+            <label for="signup-usecase">你想拿 AI 老師傅來做什麼？</label>
+            <textarea id="signup-usecase" name="usecase" placeholder="簡單寫幾句：例如『幫忙檢查 PLC 接線』『教學生看工件 NG / OK』"></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">送出，加入候補名單</button>
+        </form>
+
+        <p class="privacy-note">
+          我們目前只會用這些資訊：<br />
+          ① 通知你 Demo v1 開放測試<br />
+          ② 在你同意下，邀請你參加線上訪談或實驗室合作。
+        </p>
+
+        <div class="pill-row">
+          <span class="pill-small">Demo v1：工控中文優化</span>
+          <span class="pill-small">支援圖片上傳（端子 / 工件）</span>
+          <span class="pill-small">支援程式碼 / SOP 解說</span>
+        </div>
+
+        <div class="right-footer">
+          <b>願景：</b>  
+          不是取代老師傅，而是把老師傅的經驗，  
+          變成隨身帶著走的 AI 版本。
+        </div>
+      </aside>
+    </main>
+
+    <!-- Features section -->
+    <section class="features">
+      <div class="sec-title-row">
+        <div>
+          <div class="sec-title">Demo v1 功能亮點（規劃中）</div>
+          <div class="sec-subtitle">目標是做出一個「真正能陪你在現場推理」的 AI，而不是只會講理論的聊天機器人。</div>
+        </div>
+        <div class="pill-outline">Roadmap 會依照第一批使用者回饋調整</div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-tag"><span>Vision 檢查</span></div>
+          <div class="feature-title">端子與配線 NG / OK</div>
+          <p>
+            上傳 PLC 端子排、繼電器、電表接線照片，AI 老師傅會比對接線規格與常見錯誤 Pattern，先幫你做一次「靜態檢查」。
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-tag"><span>語意推理</span></div>
+          <div class="feature-title">故障原因推斷與檢查清單</div>
+          <p>
+            「溫度爬不上去」「讀不到 Modbus」這種模糊敘述，AI 會幫你拆成檢查步驟與可能原因，像老師傅一樣帶著你查。
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-tag"><span>工控知識庫</span></div>
+          <div class="feature-title">PLC / HVAC / EEV 文件整合</div>
+          <p>
+            將現場常用的手冊、指令表、範例程式收斂成可查詢的知識庫，支援「用白話問，AI 幫你翻成技術細節」。
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-tag"><span>教學模式</span></div>
+          <div class="feature-title">新人訓練與實驗室輔助</div>
+          <p>
+            讓學生或新人直接用圖片＋問題發問，AI 老師傅用圖解與步驟引導，減少老師或前輩在基礎問題上的時間消耗。
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-tag"><span>私有部署</span></div>
+          <div class="feature-title">內網環境與企業版本</div>
+          <p>
+            長期目標支援在內網 Data Center 或實驗室伺服器部署，避免機敏資料外流，走向「工控版專屬 GPT」。
+          </p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-tag"><span>未來整合</span></div>
+          <div class="feature-title">Helios / PLC 實體閉環</div>
+          <p>
+            結合感測器、控制器與能源數據，讓 AI 不只「會講」，還能理解真實溫度曲線、能耗變化，朝具身化工控助理邁進。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>AI 老師傅 Demo v1・Experimental Project・Made for 工控人｜這只是起點，真正好玩的在後面。</span>
+    </footer>
   </div>
-
-  <!-- Feature Cards -->
-  <div class="card-grid">
-    <div class="card">
-      <h3>🔧 Vision NG / OK 判斷</h3>
-      <p>上傳端子排、PLC、感測器接線照片，AI 會從影像檢查 NG / OK，並指出錯誤點位。</p>
-    </div>
-
-    <div class="card">
-      <h3>🧠 LLM 工控推理</h3>
-      <p>讀不到 Modbus？溫度不上升？AI 老師傅會拆解成檢查步驟，像老師傅在旁邊帶你查問題。</p>
-    </div>
-
-    <div class="card">
-      <h3>📘 工控知識庫整合</h3>
-      <p>PLC 指令、HVAC 手冊、接線規格、EEV 控制邏輯，全都能用白話文查詢。</p>
-    </div>
-
-    <div class="card">
-      <h3>🎓 新人訓練模式</h3>
-      <p>讓學生或新人拍照發問 → AI 用圖解 + 步驟教學帶著走。減少老師的基礎重複教學。</p>
-    </div>
-
-    <div class="card">
-      <h3>🏭 企業內網部署</h3>
-      <p>可做成公司內部私有 GPT，不連外網的安全工控 AI 助理。</p>
-    </div>
-
-    <div class="card">
-      <h3>⚡ Helios × PLC 串接</h3>
-      <p>未來可整合感測器 / PID / MPC / 控制器資料，讓 AI 理解真實曲線與物理反應。</p>
-    </div>
-  </div>
-
-  <div class="cta-wrap">
-    <button class="cta" onclick="alert('註冊表單尚未連結，請綁上你的 Form API！');">
-      🚀 搶先註冊 Demo v1
-    </button>
-  </div>
-
-  <footer>
-    Cyberpunk Edition・AI 老師傅 Demo v2  
-    <br> 不是取代老師傅，而是把老師傅裝到你口袋裡。
-  </footer>
-</div>
-
-<!-- ===== 粒子動畫（Canvas） ===== -->
-<script>
-const canvas = document.getElementById("bg");
-const ctx = canvas.getContext("2d");
-
-function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
-resize();
-window.onresize = resize;
-
-let particles = [];
-for (let i = 0; i < 110; i++) {
-  particles.push({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    s: Math.random() * 2 + 0.2,
-    vx: Math.random() * 0.6 - 0.3,
-    vy: Math.random() * 0.6 - 0.3,
-    c: "rgba(0,255,255," + (Math.random() * 0.5 + 0.2) + ")"
-  });
-}
-
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  particles.forEach(p => {
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
-    ctx.fillStyle = p.c;
-    ctx.fill();
-
-    p.x += p.vx;
-    p.y += p.vy;
-
-    if (p.x < 0) p.x = canvas.width;
-    if (p.x > canvas.width) p.x = 0;
-    if (p.y < 0) p.y = canvas.height;
-    if (p.y > canvas.height) p.y = 0;
-  });
-
-  requestAnimationFrame(draw);
-}
-draw();
-</script>
-
 </body>
 </html>
