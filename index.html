@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<title>AI 老師傅｜Cyberpunk 工程師版</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+/* ===== CYBERPUNK 背景 ===== */
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: #02030c;
+  color: #e8ecff;
+  overflow-x: hidden;
+}
+
+/* 動態粒子背景 */
+canvas#bg {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: -1;
+}
+
+/* 中央內容 */
+.container {
+  max-width: 1080px;
+  margin: auto;
+  padding: 40px 20px;
+}
+
+/* ===== 霓虹 Cyberpunk Title ===== */
+h1 {
+  font-size: 42px;
+  text-align: center;
+  margin-bottom: 10px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #39b9ff, #b84bff, #3affcb);
+  -webkit-background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 18px rgba(0,255,255,0.3);
+}
+
+/* Subtitle */
+.subtitle {
+  text-align: center;
+  font-size: 15px;
+  color: #98a0c8;
+  margin-bottom: 40px;
+}
+
+/* ===== 霓虹卡片 ===== */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+  gap: 22px;
+}
+
+.card {
+  background: rgba(10, 15, 40, 0.6);
+  border: 1px solid rgba(100, 200, 255, 0.2);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 22px rgba(0,255,255,0.08);
+  transition: 0.25s ease-out;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 卡片的電光邊緣 */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(0,255,255,0.4), rgba(150,80,255,0.4));
+  -webkit-mask: 
+    linear-gradient(#000 0 0) content-box, 
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0;
+  transition: 0.3s ease-out;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 0 28px rgba(0,255,255,0.25);
+  border-color: rgba(0,255,255,0.4);
+}
+
+/* Card Title */
+.card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #84d8ff;
+  text-shadow: 0 0 10px rgba(0,255,255,0.4);
+}
+
+/* CTA Button */
+.cta-wrap {
+  text-align: center;
+  margin-top: 40px;
+}
+
+button.cta {
+  padding: 14px 32px;
+  border-radius: 999px;
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #02040f;
+  background: linear-gradient(135deg, #39b9ff, #9b57ff, #3affcb);
+  box-shadow: 0 0 18px rgba(0,255,255,0.6);
+  transition: 0.25s;
+}
+
+button.cta:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 0 26px rgba(0,255,255,0.9);
+}
+
+/* Footer */
+footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: #7d88b6;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ===== 動態粒子背景 ===== -->
+<canvas id="bg"></canvas>
+
+<div class="container">
+  <h1>AI 老師傅｜Cyberpunk 工程師模式</h1>
+  <div class="subtitle">
+    LLM × Vision × 工控知識 × 現場經驗  
+    <br> 一個能陪你接線、檢查 NG、推理錯誤的工控專用 AI。
+  </div>
+
+  <!-- Feature Cards -->
+  <div class="card-grid">
+    <div class="card">
+      <h3>🔧 Vision NG / OK 判斷</h3>
+      <p>上傳端子排、PLC、感測器接線照片，AI 會從影像檢查 NG / OK，並指出錯誤點位。</p>
+    </div>
+
+    <div class="card">
+      <h3>🧠 LLM 工控推理</h3>
+      <p>讀不到 Modbus？溫度不上升？AI 老師傅會拆解成檢查步驟，像老師傅在旁邊帶你查問題。</p>
+    </div>
+
+    <div class="card">
+      <h3>📘 工控知識庫整合</h3>
+      <p>PLC 指令、HVAC 手冊、接線規格、EEV 控制邏輯，全都能用白話文查詢。</p>
+    </div>
+
+    <div class="card">
+      <h3>🎓 新人訓練模式</h3>
+      <p>讓學生或新人拍照發問 → AI 用圖解 + 步驟教學帶著走。減少老師的基礎重複教學。</p>
+    </div>
+
+    <div class="card">
+      <h3>🏭 企業內網部署</h3>
+      <p>可做成公司內部私有 GPT，不連外網的安全工控 AI 助理。</p>
+    </div>
+
+    <div class="card">
+      <h3>⚡ Helios × PLC 串接</h3>
+      <p>未來可整合感測器 / PID / MPC / 控制器資料，讓 AI 理解真實曲線與物理反應。</p>
+    </div>
+  </div>
+
+  <div class="cta-wrap">
+    <button class="cta" onclick="alert('註冊表單尚未連結，請綁上你的 Form API！');">
+      🚀 搶先註冊 Demo v1
+    </button>
+  </div>
+
+  <footer>
+    Cyberpunk Edition・AI 老師傅 Demo v2  
+    <br> 不是取代老師傅，而是把老師傅裝到你口袋裡。
+  </footer>
+</div>
+
+<!-- ===== 粒子動畫（Canvas） ===== -->
+<script>
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.onresize = resize;
+
+let particles = [];
+for (let i = 0; i < 110; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    s: Math.random() * 2 + 0.2,
+    vx: Math.random() * 0.6 - 0.3,
+    vy: Math.random() * 0.6 - 0.3,
+    c: "rgba(0,255,255," + (Math.random() * 0.5 + 0.2) + ")"
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.s, 0, Math.PI * 2);
+    ctx.fillStyle = p.c;
+    ctx.fill();
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+  });
+
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>
